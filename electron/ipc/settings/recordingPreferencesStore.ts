@@ -12,7 +12,10 @@ export interface RecordingPreferencesPatch {
 	floatingWebcamPreviewVisible?: boolean;
 }
 
-type RecordingSettingsPatch = RecordingPreferencesPatch & { recordingsDir?: string };
+type RecordingSettingsPatch = RecordingPreferencesPatch & {
+	recordingsDir?: string;
+	exportDir?: string;
+};
 
 export function createRecordingPreferencesStore(filePath: string) {
 	let operationQueue: Promise<void> = Promise.resolve();

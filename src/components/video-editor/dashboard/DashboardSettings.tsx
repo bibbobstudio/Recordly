@@ -22,6 +22,7 @@ export function DashboardSettings({
 	const settingsContent = useContext(DashboardSettingsContext);
 	const [directory, setDirectory] = useState("");
 	const [recordings, setRecordings] = useState("");
+	const [exportDirectory, setExportDirectory] = useState("");
 	const [hideHud, setHideHud] = useState<boolean>();
 	const [captureSupported, setCaptureSupported] = useState(false);
 	const [busy, setBusy] = useState<string>();
@@ -75,6 +76,7 @@ export function DashboardSettings({
 			setRecordings,
 		);
 		void loadFolder("projects", () => window.electronAPI.getProjectsDirectory(), setDirectory);
+		void loadFolder("exports", () => window.electronAPI.getExportDirectory(), setExportDirectory);
 		void (async () => {
 			try {
 				const [protection, platform] = await Promise.all([
@@ -113,10 +115,13 @@ export function DashboardSettings({
 				{feedback.error && <ErrorReportButton error={feedback.error} context="settings" />}
 			</p>
 		) : null;
-	const openFolder = async (kind: "recordings" | "projects") => {
-		const result = await (kind === "recordings"
-			? window.electronAPI.openRecordingsFolder()
-			: window.electronAPI.openProjectsDirectory());
+	const openFolder = async (kind: "recordings" | "projects" | "exports") => {
+		const result =
+			kind === "recordings"
+				? await window.electronAPI.openRecordingsFolder()
+				: kind === "projects"
+					? await window.electronAPI.openProjectsDirectory()
+					: await window.electronAPI.openExportFolder();
 		if (result && !result.success)
 			throw Error(
 				t("settings.appPreferences.openFolderFailed", "Could not open this folder."),
@@ -354,6 +359,63 @@ export function DashboardSettings({
 								</div>
 							</SettingsRow>
 							{status("recordings")}
+						</div>
+						<div className="settings-item">
+							<SettingsRow
+								title={t("settings.dashboard.exportFolder", "Export folder")}
+								descriptionInline
+								description={
+									<span className="settings-folder-path">
+										{folderErrors.exports || exportDirectory ||
+											t("settings.appPreferences.loadingFolder", "Loading folder location…")}
+									</span>
+								}
+								help={t(
+									"settings.dashboard.exportFolderDescription",
+									"Local MP4 and GIF exports will start in this folder. You can still choose another location when exporting.",
+								)}
+							>
+								<div className="settings-actions">
+									<Button
+										variant="secondary"
+										size="sm"
+										disabled={!exportDirectory || Boolean(busy)}
+										onClick={() => void run("exports", () => openFolder("exports"))}
+									>
+										{t("settings.appPreferences.openFolder", "Open folder")}
+									</Button>
+									<Button
+										variant="secondary"
+										size="sm"
+										disabled={Boolean(busy)}
+										onClick={() =>
+											void run("exports", async () => {
+												const result = await window.electronAPI.chooseExportDirectory();
+												if (result.canceled) return;
+												if (!result.success || !result.path)
+													throw Error(
+														t(
+															"settings.dashboard.exportFolderFailed",
+															"Could not change export folder",
+														),
+													);
+												setExportDirectory(result.path);
+												setFolderErrors((errors) => ({ ...errors, exports: "" }));
+												setFeedback({
+													area: "exports",
+													message: t(
+														"settings.dashboard.exportFolderSaved",
+														"New local exports will use this folder by default.",
+													),
+												});
+											})
+										}
+									>
+										{t("settings.dashboard.changeFolder", "Change folder")}
+									</Button>
+								</div>
+							</SettingsRow>
+							{status("exports")}
 						</div>
 						<div className="settings-item">
 							<SettingsRow

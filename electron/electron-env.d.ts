@@ -1394,6 +1394,14 @@ interface Window {
 			message?: string;
 			error?: string;
 		}>;
+		openExportFolder: () => Promise<{ success: boolean; error?: string }>;
+		getExportDirectory: () => Promise<{ success: boolean; path?: string; error?: string }>;
+		chooseExportDirectory: () => Promise<{
+			success: boolean;
+			canceled?: boolean;
+			path?: string;
+			error?: string;
+		}>;
 		getShortcuts: () => Promise<Record<string, unknown> | null>;
 		saveShortcuts: (shortcuts: unknown) => Promise<{ success: boolean; error?: string }>;
 		getEditorStartupView: () => "home" | "editor";

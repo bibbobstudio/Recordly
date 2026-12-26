@@ -1380,6 +1380,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	chooseRecordingsDirectory: () => {
 		return ipcRenderer.invoke("choose-recordings-directory");
 	},
+	openExportFolder: () => ipcRenderer.invoke("open-export-folder"),
+	getExportDirectory: () => ipcRenderer.invoke("get-export-directory"),
+	chooseExportDirectory: () => ipcRenderer.invoke("choose-export-directory"),
 	getShortcuts: () => {
 		return ipcRenderer.invoke("get-shortcuts");
 	},

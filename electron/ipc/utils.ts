@@ -7,6 +7,7 @@ import { app } from "electron";
 import { getLocalMediaServerPath } from "../../src/lib/localMediaUrl";
 import { RECORDINGS_DIR } from "../appPaths";
 import { AUTO_RECORDING_PREFIX, RECORDINGS_SETTINGS_FILE } from "./constants";
+import { recordingPreferencesStore } from "./settings/recordingPreferencesStore";
 import {
 	approvedLocalReadPaths,
 	customRecordingsDir,
@@ -117,6 +118,19 @@ export async function getRecordingsDir() {
 	const targetDir = await getRecordingsDirPath();
 	await fs.mkdir(targetDir, { recursive: true });
 	return targetDir;
+}
+
+export async function getExportDirPath() {
+	const settings = await recordingPreferencesStore.read();
+	return typeof settings.exportDir === "string" && settings.exportDir.trim()
+		? path.resolve(settings.exportDir)
+		: app.getPath("downloads");
+}
+
+export async function persistExportDirectorySetting(nextDir: string) {
+	const exportDir = path.resolve(nextDir);
+	await recordingPreferencesStore.update({ exportDir });
+	return exportDir;
 }
 
 export async function getDirectoryForDialog(directory: string): Promise<string | undefined> {

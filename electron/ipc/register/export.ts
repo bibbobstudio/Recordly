@@ -62,7 +62,7 @@ import {
 } from "../nativeVideoExport";
 import { isLinkedPreview, isPreviewCacheFile } from "../preview-proxy/storage";
 import { isAllowedLocalReadPath, resolveApprovedLocalMediaPath } from "../project/manager";
-import { approveUserPath } from "../utils";
+import { approveUserPath, getDirectoryForDialog, getExportDirPath } from "../utils";
 import {
 	type CaptionSidecarPayload,
 	getCaptionSidecarExtensions,
@@ -386,8 +386,11 @@ function isTempPathSafe(tempPath: string): boolean {
 	return candidate.startsWith(withSep);
 }
 
-function getExportSaveDialogDefaultPath(fileName: string, sidecarExtensions: readonly string[]) {
-	const requestedPath = path.join(app.getPath("downloads"), fileName);
+async function getExportSaveDialogDefaultPath(fileName: string, sidecarExtensions: readonly string[]) {
+	const configuredDirectory = await getExportDirPath();
+	const directory =
+		(await getDirectoryForDialog(configuredDirectory)) ?? app.getPath("downloads");
+	const requestedPath = path.join(directory, fileName);
 	return getAvailableExportPath(requestedPath, sidecarExtensions).catch(() => requestedPath);
 }
 

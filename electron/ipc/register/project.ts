@@ -81,12 +81,14 @@ import type { RecordingSessionData } from "../types";
 import {
 	approveUserPath,
 	getDirectoryForDialog,
+	getExportDirPath,
 	getRecordingsDir,
 	getRecordingsDirPath,
 	isAutoRecordingPath,
 	normalizePath,
 	normalizeVideoSourcePath,
 	parseJsonWithByteOrderMark,
+	persistExportDirectorySetting,
 } from "../utils";
 
 async function retireDeletionMarker(marker: string, delay = 1000): Promise<void> {
@@ -697,6 +699,48 @@ export function registerProjectHandlers(onEditorOpen?: (sender: Electron.WebCont
 				error: String(error),
 				message: "Failed to set recordings folder",
 			};
+		}
+	});
+
+	handle("get-export-directory", async () => {
+		try {
+			return { success: true, path: await getExportDirPath() };
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	handle("open-export-folder", async () => {
+		try {
+			const exportDir = await getExportDirPath();
+			await fs.mkdir(exportDir, { recursive: true });
+			const openPathResult = await shell.openPath(exportDir);
+			return openPathResult
+				? { success: false, error: openPathResult }
+				: { success: true };
+		} catch (error) {
+			return { success: false, error: String(error) };
+		}
+	});
+
+	handle("choose-export-directory", async () => {
+		try {
+			const current = await getExportDirPath();
+			const result = await dialog.showOpenDialog({
+				title: "Choose export folder",
+				defaultPath: await getDirectoryForDialog(current),
+				properties: ["openDirectory", "createDirectory", "promptToCreate"],
+			});
+			if (result.canceled || result.filePaths.length === 0)
+				return { success: false, canceled: true, path: current };
+
+			const selectedPath = path.resolve(result.filePaths[0]);
+			await fs.mkdir(selectedPath, { recursive: true });
+			await fs.access(selectedPath, fsConstants.W_OK);
+			await persistExportDirectorySetting(selectedPath);
+			return { success: true, path: selectedPath };
+		} catch (error) {
+			return { success: false, error: String(error) };
 		}
 	});
 

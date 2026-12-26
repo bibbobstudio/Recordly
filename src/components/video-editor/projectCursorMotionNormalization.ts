@@ -101,6 +101,9 @@ export function normalizeProjectCursorMotion(
 		];
 	const normalizedMotionPreset = {
 		...preset,
+		// Cursor size is an independent control in the editor. Preset matching is
+		// only used for motion tuning and must not reset a custom size to 2.5.
+		cursorSize: normalizedMotionValues.cursorSize,
 		...(bounceOff && { cursorClickBounce: 0 }),
 		...(smoothingOff && { cursorSmoothing: 0 }),
 	};
