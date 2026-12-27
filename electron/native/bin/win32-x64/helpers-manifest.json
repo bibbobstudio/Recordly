@@ -5,24 +5,24 @@
   "helpers": {
     "wgc-capture": {
       "binaryName": "wgc-capture.exe",
-      "binarySha256": "d4092fed489cbefdbe3edb4302c7f23531ab541ec0fbaf558db3d55e39cec9a4",
+      "binarySha256": "65245678f98efb0c3e8fc9dd959c078ebc2a97e4f4dd8fc4a139feb27e6b2b8c",
       "sourceDir": "electron/native/wgc-capture",
       "sourceFingerprint": "3b833a24e3a27b4c65e54ceeee8408d65fb5022fcb36d03581c3965916cdc682",
-      "updatedAt": "2026-12-25T19:55:51.415Z"
+      "updatedAt": "2026-12-26T07:15:50.169Z"
     },
     "cursor-monitor": {
       "binaryName": "cursor-monitor.exe",
-      "binarySha256": "4b7eb5f99c96a0c4e93e8033cbe907f742dd990e55743be77bb8ffaa69fec0f6",
+      "binarySha256": "fc721e72b9f4e4dfa4462a8188b67e3536c90f696984467e49392f641acde37b",
       "sourceDir": "electron/native/cursor-monitor",
       "sourceFingerprint": "e116a25ca203d336bc82baaa4b0aa019951b204da4f397d5c9d08a6b794f6d67",
-      "updatedAt": "2026-12-25T19:56:09.474Z"
+      "updatedAt": "2026-12-26T07:16:07.432Z"
     },
     "recordly-gpu-export": {
       "binaryName": "recordly-gpu-export.exe",
-      "binarySha256": "185116b7b9c9dc898c134972cde3fc384405b7cf3bc00a85175b28bdad801108",
+      "binarySha256": "6d4c8fa960485dd94401c97acb1d14a0e0df9fb3962048d00459e0d2ad3919cd",
       "sourceDir": "electron/native/gpu-export-probe",
       "sourceFingerprint": "3a3aade0267baa136c0bc1e2386942842910d920039a62a1e56ac7f0dec0ccbb",
-      "updatedAt": "2026-12-25T19:55:59.831Z"
+      "updatedAt": "2026-12-26T07:15:58.728Z"
     },
     "recordly-nvidia-cuda-compositor": {
       "binaryName": "recordly-nvidia-cuda-compositor.exe",
